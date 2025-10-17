@@ -14,11 +14,180 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User{
-  id String @id 
-  name String 
-  email String @unique
-  password String
+model User {
+  id            String          @id
+  firstName     String
+  lastName      String?         @default("")
+  email         String          @unique
+  // password   String?
+  profilePic    String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  modal         Modal[]         @relation("UserToModal")
+  images        Images[]        @relation("UserToImages")
+  transaction   Transaction[]   @relation("UserToTransaction")
+  userCredits   UserCredits[]   @relation("UserToUserCredits")
+  creditHistory CreditHistory[] @relation("UserToCreditHistory")
+
+  @@index([email])
+}
+
+model Modal {
+  id             String       @id @default(uuid())
+  userId         String
+  name           String
+  gender         GenderType
+  age            Int
+  eyeColor       EyeColorEnum
+  bald           Boolean
+  triggerWord    String?
+  tensorPath     String?
+  thumbnail      String?
+  trainingStatus StatusType   @default(Pending)
+  outputImages   Images[]     @relation("ModalToImages")
+  falAiRequestId String?
+  zipUrl         String
+  open           Boolean      @default(false)
+
+  // reln
+  user User @relation("UserToModal", fields: [userId], references: [id])
+
+  @@index([falAiRequestId])
+  @@index([userId])
+
+}
+
+model Images {
+  id             String     @id @default(uuid())
+  modalId        String
+  imageUrl       String
+  userId         String
+  falAiRequestId String?
+  prompt         String
+  status         StatusType @default(Pending)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  // reln
+  modal Modal @relation("ModalToImages", fields: [modalId], references: [id])
+  user  User  @relation("UserToImages", fields: [userId], references: [id])
+
+  @@index([falAiRequestId])
+  @@index([modalId])
+  @@index([userId])
+}
+
+model Packs {
+  id          String    @id @default(uuid())
+  name        String
+  description String[] @default([])
+  thumbnail   String
+  promts      Prompts[] @relation("PackToPromts")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Prompts {
+  id        String   @id @default(uuid())
+  packId    String
+  prompt    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // reln
+  pack Packs @relation("PackToPromts", fields: [packId], references: [id])
+
+  @@index([packId])
+}
+
+model PaymentPlans {
+  id          String        @id @default(uuid())
+  name        String
+  description String[]      @default([])
+  price       Int
+  currency    String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  transaction Transaction[] @relation("TransactionToPaymentPlan")
+
+}
+
+model Transaction {
+  id        String     @id @default(uuid())
+  userId    String
+  amount    Int
+  currency  String
+  paymentId String     @unique
+  orderId   String     @unique
+  gateWay   String?
+  planId    String
+  status    StatusType @default(Pending)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // reln
+  user User         @relation("UserToTransaction", fields: [userId], references: [id])
+  plan PaymentPlans @relation("TransactionToPaymentPlan", fields: [planId], references: [id])
+
+  @@index([userId])
+  @@index([planId])
+  @@index([paymentId])
+  @@index([orderId])
+}
+
+model UserCredits {
+  id        String   @id @default(uuid())
+  userId    String
+  credits   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // reln
+  user User @relation("UserToUserCredits", fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model CreditHistory {
+  id          String     @id @default(uuid())
+  userId      String
+  modelId     String?
+  imageId     String?
+  credits     Int
+  description String?
+  type        CreditType
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // reln
+  user User @relation("UserToCreditHistory", fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([modelId])
+  @@index([imageId])
+}
+
+enum CreditType {
+  Credit
+  Debit
+}
+
+enum StatusType {
+  Pending
+  Success
+  Failed
+}
+
+enum EyeColorEnum {
+  Brown
+  Blue
+  Hazel
+  Gray
+  Green
+}
+
+enum GenderType {
+  Male
+  Female
+  Other
 }
