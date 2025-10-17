@@ -1,0 +1,24 @@
+{
+  "name": "@selfaura/db",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "exports" : {
+    "./db" : "./src/index.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "prisma": "6.17.1"
+  },
+  "dependencies": {
+    "@prisma/client": "6.17.1",
+    "dotenv": "^17.2.3"
+  }
+}
